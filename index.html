@@ -403,3 +403,443 @@ function craftDiamond(){
  }
  saveMine();
 }
+// BMW DRIVE
+const canvas=$('gameCanvas'),ctx=canvas.getContext('2d');
+let running=false,animation=0,lane=1,carX=450,distance=0;
+let objects=[],lastSpawn=0,lastTime=0,speed=5;
+
+function startGame(){
+ $('menu').style.display='none';
+ $('gameScreen').style.display='block';
+ running=true;lane=1;carX=450;distance=0;objects=[];speed=5;lastSpawn=0;
+ $('gameCoins').textContent=coins;$('distance').textContent=0;
+ unlockBMW('first');
+ lastTime=performance.now();
+ cancelAnimationFrame(animation);
+ animation=requestAnimationFrame(loop);
+ renderBMWAchievements();
+}
+function exitGame(){
+ running=false;cancelAnimationFrame(animation);
+ $('gameScreen').style.display='none';$('menu').style.display='block';
+ updateProfile();window.scrollTo(0,0);
+}
+function moveLeft(){lane=Math.max(0,lane-1)}
+function moveRight(){lane=Math.min(2,lane+1)}
+$('left').addEventListener('pointerdown',e=>{e.preventDefault();moveLeft()});
+$('right').addEventListener('pointerdown',e=>{e.preventDefault();moveRight()});
+
+document.addEventListener('keydown',e=>{
+ if(running){
+  if(e.key==='ArrowLeft'||e.key==='a')moveLeft();
+  if(e.key==='ArrowRight'||e.key==='d')moveRight();
+ }
+ if(spaceRunning){
+  if(e.key==='ArrowLeft'||e.key==='a')spaceMove(-1);
+  if(e.key==='ArrowRight'||e.key==='d')spaceMove(1);
+ }
+});
+
+function drawRoad(){
+ ctx.fillStyle='#182a20';ctx.fillRect(0,0,900,600);
+ ctx.fillStyle='#333a43';
+ ctx.beginPath();ctx.moveTo(170,0);ctx.lineTo(730,0);ctx.lineTo(900,600);ctx.lineTo(0,600);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#e8e8e8';ctx.lineWidth=7;
+ ctx.beginPath();ctx.moveTo(170,0);ctx.lineTo(0,600);ctx.moveTo(730,0);ctx.lineTo(900,600);ctx.stroke();
+ for(let i=1;i<=2;i++){
+  let x=170+i*186;
+  ctx.strokeStyle='#cbd0d5';ctx.lineWidth=4;ctx.setLineDash([35,30]);
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(450+(x-450)*1.6,600);ctx.stroke();
+ }
+ ctx.setLineDash([]);
+}
+function drawCar(x,y,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ ctx.fillStyle='#090b10';ctx.fillRect(-47,-8,17,48);ctx.fillRect(30,-8,17,48);
+ ctx.fillStyle='#1268d5';ctx.beginPath();
+ ctx.moveTo(-42,30);ctx.lineTo(-38,-40);ctx.quadraticCurveTo(-35,-60,-20,-65);
+ ctx.lineTo(20,-65);ctx.quadraticCurveTo(35,-60,38,-40);ctx.lineTo(42,30);
+ ctx.quadraticCurveTo(0,48,-42,30);ctx.fill();
+ ctx.fillStyle='#172c43';ctx.beginPath();ctx.moveTo(-27,-27);ctx.lineTo(-19,-54);ctx.lineTo(19,-54);ctx.lineTo(27,-27);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#2086ef';ctx.fillRect(-25,-26,50,5);
+ ctx.fillStyle='#d9f8ff';ctx.fillRect(-34,20,13,7);ctx.fillRect(21,20,13,7);
+ ctx.restore();
+}
+function spawnObject(){objects.push({lane:Math.floor(Math.random()*3),y:-40,type:Math.random()<0.65?'obstacle':'coin'});}
+function drawObjects(dt){
+ for(let i=objects.length-1;i>=0;i--){
+  let o=objects[i];o.y+=speed*dt/16;
+  let x=450+(o.lane-1)*186;
+  let perspective=0.55+o.y/600*0.7;
+  x=450+(x-450)*perspective;
+  if(o.type==='coin'){
+   ctx.fillStyle='#ffcf35';ctx.beginPath();ctx.arc(x,o.y,13*perspective,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff0a0';ctx.font='bold 17px Arial';ctx.fillText('$',x-5,o.y+6);
+  }else{
+   ctx.fillStyle='#a52b32';ctx.fillRect(x-23*perspective,o.y-20*perspective,46*perspective,40*perspective);
+  }
+  if(o.y>490&&o.y<560&&o.lane===lane){
+   if(o.type==='coin'){
+    coins++;bmwTotalCoins++;
+    localStorage.setItem('vgcoins',coins);
+    localStorage.setItem('vg_bmw_totalcoins',bmwTotalCoins);
+    $('gameCoins').textContent=coins;
+    if(bmwTotalCoins>=50)unlockBMW('collector');
+    objects.splice(i,1);continue;
+   }else{endGame();return;}
+  }
+  if(o.y>650)objects.splice(i,1);
+ }
+}
+function endGame(){
+ running=false;
+ if(distance>best){best=distance;localStorage.setItem('vgbest',best);}
+ updateProfile();
+ setTimeout(()=>{
+  if($('gameScreen').style.display==='none')return;
+  alert('Авария! Ты проехал '+distance+' м.');
+  exitGame();
+ },100);
+}
+function loop(time){
+ if(!running)return;
+ let dt=Math.min(time-lastTime,40);lastTime=time;
+ ctx.clearRect(0,0,900,600);drawRoad();
+ if(time-lastSpawn>850){spawnObject();lastSpawn=time;}
+ drawObjects(dt);
+ let targetX=450+(lane-1)*186;
+ carX+=(targetX-carX)*0.18;
+ drawCar(carX,510,1.15);
+ distance+=Math.max(1,Math.floor(dt/20));
+ speed=Math.min(11,5+distance/500);
+ $('distance').textContent=distance;
+ if(distance>=1000)unlockBMW('distance');
+ animation=requestAnimationFrame(loop);
+}
+
+// SPACE RUNNER
+const spaceCanvas=$('spaceCanvas'),sctx=spaceCanvas.getContext('2d');
+let spaceRunning=false,spaceAnimation=0;
+let shipX=450,spaceScore=0,spaceObjects=[],spaceLast=0,spaceTime=0;
+let stars=Array.from({length:90},()=>({x:Math.random()*900,y:Math.random()*600,s:1+Math.random()*3}));
+let spaceData=JSON.parse(localStorage.getItem('vg_space_data')||'{}');
+const spaceAchievementList=[
+ ['first','🚀 Первый полёт','Начни первую космическую поездку.'],
+ ['score','🌌 Исследователь','Набери 500 очков за полёт.'],
+ ['collector','🪙 Космический коллекционер','Собери 20 монет за всё время.']
+];
+spaceData.achievements=spaceData.achievements||{};
+spaceData.coins=spaceData.coins||0;
+
+function saveSpace(){
+ localStorage.setItem('vg_space_data',JSON.stringify(spaceData));
+ renderSpaceAchievements();
+}
+function unlockSpace(id){
+ if(spaceData.achievements[id])return;
+ spaceData.achievements[id]=true;saveSpace();
+}
+function renderSpaceAchievements(){
+ $('spaceAchievements').innerHTML=spaceAchievementList.map(a=>
+ `<div class="achievement ${spaceData.achievements[a[0]]?'':'locked'}"><b>${a[1]} ${spaceData.achievements[a[0]]?'✓':'🔒'}</b><small>${a[2]}</small></div>`).join('');
+}
+function spaceMove(direction){
+ shipX=Math.max(45,Math.min(855,shipX+direction*65));
+}
+$('spaceLeft').addEventListener('pointerdown',e=>{e.preventDefault();spaceMove(-1)});
+$('spaceRight').addEventListener('pointerdown',e=>{e.preventDefault();spaceMove(1)});
+
+function startSpace(){
+ $('menu').style.display='none';$('spaceScreen').style.display='block';
+ spaceRunning=true;shipX=450;spaceScore=0;spaceObjects=[];spaceLast=0;
+ $('spaceScore').textContent=0;
+ $('spaceCoins').textContent=spaceData.coins;
+ unlockSpace('first');
+ spaceTime=performance.now();
+ cancelAnimationFrame(spaceAnimation);
+ spaceAnimation=requestAnimationFrame(spaceLoop);
+ renderSpaceAchievements();
+}
+function exitSpace(){
+ spaceRunning=false;cancelAnimationFrame(spaceAnimation);
+ $('spaceScreen').style.display='none';$('menu').style.display='block';
+ updateProfile();window.scrollTo(0,0);
+}
+function drawShip(x,y){
+ sctx.save();sctx.translate(x,y);
+ sctx.fillStyle='#25dfff';sctx.beginPath();
+ sctx.moveTo(0,-38);sctx.lineTo(29,30);sctx.lineTo(0,18);sctx.lineTo(-29,30);sctx.closePath();sctx.fill();
+ sctx.fillStyle='#a5f4ff';sctx.beginPath();sctx.arc(0,-5,9,0,Math.PI*2);sctx.fill();
+ sctx.fillStyle='#ff8a28';sctx.beginPath();sctx.moveTo(-10,28);sctx.lineTo(0,52+Math.random()*15);sctx.lineTo(10,28);sctx.fill();
+ sctx.restore();
+}
+function spawnSpaceObject(){
+ spaceObjects.push({
+  x:70+Math.random()*760,y:-35,
+  type:Math.random()<0.78?'asteroid':'coin',
+  size:Math.random()*13+18,
+  speed:2+Math.min(5,spaceScore/400)
+ });
+}
+function spaceLoop(time){
+ if(!spaceRunning)return;
+ let dt=Math.min(time-spaceTime,40);spaceTime=time;
+ sctx.clearRect(0,0,900,600);
+ sctx.fillStyle='#030817';sctx.fillRect(0,0,900,600);
+ stars.forEach(st=>{
+  st.y+=st.s*dt/12;
+  if(st.y>600){st.y=0;st.x=Math.random()*900;}
+  sctx.fillStyle='#b9eaff';sctx.globalAlpha=.35+st.s/5;
+  sctx.fillRect(st.x,st.y,st.s,st.s);
+ });
+ sctx.globalAlpha=1;
+ if(time-spaceLast>700){spawnSpaceObject();spaceLast=time;}
+ for(let i=spaceObjects.length-1;i>=0;i--){
+  let o=spaceObjects[i];o.y+=o.speed*dt/16;
+  if(o.type==='coin'){
+   sctx.fillStyle='#ffd43b';sctx.beginPath();sctx.arc(o.x,o.y,12,0,Math.PI*2);sctx.fill();
+   sctx.fillStyle='#fff';sctx.font='bold 15px Arial';sctx.fillText('$',o.x-5,o.y+5);
+  }else{
+   sctx.fillStyle='#8c8d99';sctx.beginPath();
+   sctx.arc(o.x,o.y,o.size,0,Math.PI*2);sctx.fill();
+   sctx.fillStyle='#555967';sctx.beginPath();
+   sctx.arc(o.x-7,o.y-5,5,0,Math.PI*2);sctx.fill();
+  }
+  if(Math.abs(o.x-shipX)<o.size+17&&Math.abs(o.y-510)<o.size+22){
+   if(o.type==='coin'){
+    spaceData.coins++;coins++;
+    localStorage.setItem('vgcoins',coins);
+    $('spaceCoins').textContent=spaceData.coins;
+    $('coins').textContent=coins;
+    if(spaceData.coins>=20)unlockSpace('collector');
+    spaceObjects.splice(i,1);continue;
+   }else{
+    finishSpace();return;
+   }
+  }
+  if(o.y>640)spaceObjects.splice(i,1);
+ }
+ drawShip(shipX,510);
+ spaceScore+=Math.max(1,Math.floor(dt/30));
+ $('spaceScore').textContent=spaceScore;
+ if(spaceScore>=500)unlockSpace('score');
+ spaceAnimation=requestAnimationFrame(spaceLoop);
+}
+function finishSpace(){
+ spaceRunning=false;
+ if(spaceScore>spaceBest){
+  spaceBest=spaceScore;
+  localStorage.setItem('vg_space_best',spaceBest);
+ }
+ updateProfile();
+ setTimeout(()=>{
+  if($('spaceScreen').style.display==='none')return;
+  alert('💥 Корабль столкнулся с астероидом! Счёт: '+spaceScore);
+  exitSpace();
+ },100);
+}
+
+// WILD WEST
+const wwCanvas=$('wwCanvas');
+const wwCtx=wwCanvas.getContext('2d');
+const wwWorld={w:160000,h:100000};
+const wwChunk=1000;
+
+let wwPlayer={x:80000,y:50000};
+let wwHorse={x:80200,y:50000};
+let wwMounted=false;
+let wwRunning=false;
+let wwAnimation=0;
+let wwKeys={};
+let wwOpened=new Set();
+
+try{
+ wwOpened=new Set(JSON.parse(localStorage.getItem('ww_opened')||'[]'));
+}catch(e){wwOpened=new Set();}
+
+let wwMoney=readNumber('ww_coins');
+let wwMoveFrame=0;
+
+function wwSave(){
+ localStorage.setItem('ww_opened',JSON.stringify([...wwOpened]));
+ localStorage.setItem('ww_coins',wwMoney);
+ $('wwCoins').textContent=wwMoney;
+ $('wwProfileCoins').textContent=wwMoney;
+}
+
+function wwRandom(seed){
+ let x=Math.sin(seed*127.1+311.7)*43758.5453;
+ return x-Math.floor(x);
+}
+
+function wwTerrain(x,y){
+ let region=Math.floor(x/10000)+Math.floor(y/10000)*17;
+ return ['#b98a53','#c49a5e','#a77c4a','#b99b6a'][Math.abs(region)%4];
+}
+
+function wwChestList(cx,cy){
+ let seed=cx*73856093+cy*19349663;
+ let random=n=>wwRandom(seed+n*91);
+ let count=1+Math.floor(random(1)*3);
+ let result=[];
+
+ for(let i=0;i<count;i++){
+  let id='ch_'+cx+'_'+cy+'_'+i;
+  let rarity=random(i+10);
+  let type=rarity<0.65?'Обычный':rarity<0.88?'Серебряный':rarity<0.98?'Золотой':'Легендарный';
+  let reward=type==='Обычный'?10+Math.floor(random(i+20)*21):
+   type==='Серебряный'?40+Math.floor(random(i+20)*61):
+   type==='Золотой'?150+Math.floor(random(i+20)*151):
+   500+Math.floor(random(i+20)*501);
+
+  result.push({
+   id,
+   x:cx*wwChunk+100+random(i+30)*800,
+   y:cy*wwChunk+100+random(i+40)*800,
+   type,reward
+  });
+ }
+ return result;
+}
+
+function wwRoad(x,y){
+ return Math.abs(y-50000)<95 ||
+        Math.abs(x-80000)<95 ||
+        (Math.abs(y-25000)<65&&x>80000&&x<120000) ||
+        (Math.abs(y-75000)<65&&x>40000&&x<80000);
+}
+
+function wwDrawGround(cx,cy){
+ wwCtx.fillStyle=wwTerrain(cx+450,cy+300);
+ wwCtx.fillRect(0,0,900,600);
+
+ for(let x=0;x<900;x+=90){
+  for(let y=0;y<600;y+=90){
+   let r=wwRandom(Math.floor((x+cx)/90)*123+Math.floor((y+cy)/90)*71);
+   wwCtx.fillStyle=r>.5?'rgba(75,43,20,.10)':'rgba(255,220,150,.10)';
+   wwCtx.beginPath();
+   wwCtx.arc(x+r*35,y+r*35,2+r*4,0,Math.PI*2);
+   wwCtx.fill();
+  }
+ }
+
+ wwCtx.fillStyle='#75502f';
+ let roadY=50000-cy;
+ let roadX=80000-cx;
+
+ if(roadY>-100&&roadY<700){
+  wwCtx.fillRect(0,roadY-95,900,190);
+  wwCtx.fillStyle='#d5b17d';
+  wwCtx.fillRect(0,roadY-5,900,10);
+ }
+
+ if(roadX>-100&&roadX<1000){
+  wwCtx.fillStyle='#75502f';
+  wwCtx.fillRect(roadX-95,0,190,600);
+  wwCtx.fillStyle='#d5b17d';
+  wwCtx.fillRect(roadX-5,0,10,600);
+ }
+}
+
+function wwDrawTown(cx,cy){
+ let towns=[
+  {x:80000,y:50000,name:'Пыльный город'},
+  {x:30000,y:20000,name:'Старый форт'},
+  {x:130000,y:70000,name:'Золотая долина'},
+  {x:40000,y:80000,name:'Красный каньон'}
+ ];
+
+ towns.forEach(t=>{
+  let sx=t.x-cx,sy=t.y-cy;
+  if(sx<-500||sx>1400||sy<-500||sy>1100)return;
+
+  wwCtx.fillStyle='#60402a';
+  wwCtx.fillRect(sx-100,sy-70,200,140);
+
+  for(let i=0;i<5;i++){
+   let x=sx-180+i*85;
+   wwCtx.fillStyle='#9a6337';
+   wwCtx.fillRect(x,sy-40,65,75);
+   wwCtx.fillStyle='#57331f';
+   wwCtx.beginPath();
+   wwCtx.moveTo(x-8,sy-40);
+   wwCtx.lineTo(x+32,sy-80);
+   wwCtx.lineTo(x+73,sy-40);
+   wwCtx.fill();
+   wwCtx.fillStyle='#e7b76c';
+   wwCtx.fillRect(x+23,sy-15,18,30);
+  }
+
+  wwCtx.fillStyle='white';
+  wwCtx.font='bold 17px Arial';
+  wwCtx.fillText(t.name,sx-55,sy+115);
+ });
+}
+
+function wwDrawObjects(cx,cy){
+ let minX=Math.max(0,Math.floor((cx-1100)/wwChunk));
+ let maxX=Math.min(159,Math.floor((cx+2000)/wwChunk));
+ let minY=Math.max(0,Math.floor((cy-1100)/wwChunk));
+ let maxY=Math.min(99,Math.floor((cy+1700)/wwChunk));
+
+ for(let gx=minX;gx<=maxX;gx++){
+  for(let gy=minY;gy<=maxY;gy++){
+   let seed=gx*73856093+gy*19349663;
+
+   for(let i=0;i<12;i++){
+    let x=gx*wwChunk+wwRandom(seed+i*3)*wwChunk-cx;
+    let y=gy*wwChunk+wwRandom(seed+i*7+1)*wwChunk-cy;
+    if(x<-50||x>950||y<-50||y>650)continue;
+    if(wwRoad(x+cx,y+cy))continue;
+
+    if(wwRandom(seed+i*11)>0.5){
+     wwCtx.fillStyle='#65401f';
+     wwCtx.fillRect(x-5,y-10,10,25);
+     wwCtx.fillStyle='#285b32';
+     wwCtx.beginPath();
+     wwCtx.arc(x,y-20,19,0,Math.PI*2);
+     wwCtx.fill();
+    }else{
+     wwCtx.fillStyle='#247c48';
+     wwCtx.fillRect(x-5,y-22,10,35);
+     wwCtx.fillRect(x-17,y-13,12,8);
+     wwCtx.fillRect(x+5,y-8,12,8);
+    }
+   }
+
+   wwChestList(gx,gy).forEach(ch=>{
+    if(wwOpened.has(ch.id))return;
+    let x=ch.x-cx,y=ch.y-cy;
+    if(x<-40||x>940||y<-40||y>640)return;
+
+    let colors={
+     'Обычный':'#9a6233',
+     'Серебряный':'#bfc9d3',
+     'Золотой':'#f3c43e',
+     'Легендарный':'#b45bdb'
+    };
+    wwCtx.fillStyle=colors[ch.type];
+    wwCtx.fillRect(x-14,y-10,28,21);
+    wwCtx.fillStyle='#392517';
+    wwCtx.fillRect(x-14,y-2,28,4);
+    wwCtx.fillStyle='#ffe9a4';
+    wwCtx.fillRect(x-3,y-3,6,7);
+   });
+  }
+ }
+}
+
+function wwDrawHorse(cx,cy){
+ let x=wwHorse.x-cx,y=wwHorse.y-cy;
+ if(x<-100||x>1000||y<-100||y>700)return;
+
+ wwCtx.save();
+ wwCtx.translate(x,y);
+ wwCtx.fillStyle='#713d22';
+ wwCtx.fillRect(-25,-12,50,25);
+ wwCtx.fillRect(12,-28,17,28);
+ wwCtx.fillStyle='#24160e';
+ wwCtx.fillRect(-20,10,5,20);
+ wwCtx.fillRect(15,10,5,20);
+ wwCtx.restore();
+ }
