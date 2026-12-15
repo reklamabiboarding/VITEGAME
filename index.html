@@ -6,61 +6,207 @@
 <title>VITEGAME</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090e19;color:white;font-family:Arial,sans-serif}
-header{padding:20px 6%;background:#101a2b;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:27px;font-weight:900;letter-spacing:2px}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ background:#090e19;
+ color:white;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:20px 6%;
+ background:#101a2b;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:20px;
+ flex-wrap:wrap
+}
+.logo{
+ font-size:27px;
+ font-weight:900;
+ letter-spacing:2px
+}
 .logo span{color:#28d9ff}
 nav{display:flex;gap:20px;flex-wrap:wrap}
-nav a{color:#b9c9df;text-decoration:none}
+nav a{
+ color:#b9c9df;
+ text-decoration:none;
+ transition:.2s
+}
 nav a:hover{color:#28d9ff}
 main{padding:35px 6%}
-.hero{padding:35px;border-radius:16px;background:linear-gradient(120deg,#153b60,#161d39);border:1px solid #28547b}
+section{margin-bottom:38px}
+.hero{
+ padding:35px;
+ border-radius:16px;
+ background:linear-gradient(120deg,#153b60,#161d39);
+ border:1px solid #28547b
+}
 .hero h1{font-size:42px;margin:12px 0}
-button{background:#20c8ed;color:#07111d;border:0;padding:13px 25px;border-radius:8px;font-weight:bold;cursor:pointer}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:20px}
-.game{background:#141f32;padding:20px;border-radius:12px;min-height:130px}
-.game h3{margin-bottom:8px}
+button{
+ background:#20c8ed;
+ color:#07111d;
+ border:0;
+ padding:13px 25px;
+ border-radius:8px;
+ font-weight:bold;
+ cursor:pointer
+}
+button:hover{background:#65e4ff}
+.games{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:16px;
+ margin-top:20px
+}
+.game{
+ background:#141f32;
+ padding:20px;
+ border-radius:12px;
+ min-height:145px;
+ border:1px solid #223653;
+ transition:.2s
+}
+.game:hover{
+ transform:translateY(-4px);
+ border-color:#28d9ff
+}
+.game h3{margin:10px 0 8px}
+.game-icon{font-size:35px}
 small{color:#94a9c5}
+.status{
+ display:inline-block;
+ margin-top:12px;
+ padding:6px 10px;
+ border-radius:20px;
+ background:#25344b;
+ color:#8eeaff;
+ font-size:12px;
+ font-weight:bold
+}
+.development-title{
+ display:flex;
+ align-items:center;
+ gap:10px
+}
+.development{
+ padding:25px;
+ border:1px solid #24415d;
+ border-radius:16px;
+ background:linear-gradient(135deg,#101d30,#111629)
+}
+.development-intro{color:#94a9c5}
+#profile{
+ background:#141f32;
+ padding:22px;
+ border-radius:12px
+}
+@media(max-width:600px){
+ header{padding:18px 5%}
+ nav{gap:13px;font-size:14px}
+ main{padding:25px 5%}
+ .hero{padding:25px}
+ .hero h1{font-size:32px}
+}
 </style>
 </head>
 <body>
+
 <header>
  <div class="logo">VITE<span>GAME</span></div>
  <nav>
   <a href="#">Главная</a>
   <a href="#store">Магазин</a>
   <a href="#library">Библиотека</a>
+  <a href="#development">Разработка</a>
   <a href="#profile">Профиль</a>
  </nav>
 </header>
+
 <main>
+
  <section class="hero">
   <small>ТВОЯ ИГРОВАЯ ПЛАТФОРМА</small>
   <h1>Играй. Создавай. Побеждай.</h1>
   <p>Добро пожаловать в мир VITEGAME.</p>
-  <button onclick="document.getElementById('library').scrollIntoView()">Открыть библиотеку</button>
+  <button onclick="document.getElementById('library').scrollIntoView()">
+   Открыть библиотеку
+  </button>
  </section>
+
  <section id="store">
   <h2>Магазин</h2>
   <div class="games">
-   <div class="game">🚗<h3>BMW DRIVE</h3><small>Гоночная игра</small></div>
-   <div class="game">🌌<h3>NEON DRIVE</h3><small>Скоро</small></div>
-   <div class="game">🚀<h3>SPACE RUNNER</h3><small>Скоро</small></div>
+   <div class="game">
+    <div class="game-icon">🚗</div>
+    <h3>BMW DRIVE</h3>
+    <small>Гоночная игра</small>
+    <div class="status">Доступна</div>
+   </div>
   </div>
  </section>
+
  <section id="library">
   <h2>Моя библиотека</h2>
   <div class="games">
-   <div class="game">🚗<h3>BMW DRIVE</h3><small>Игровой модуль подключим следующим</small></div>
+   <div class="game">
+    <div class="game-icon">🚗</div>
+    <h3>BMW DRIVE</h3>
+    <small>Игровой модуль подключим следующим</small>
+    <div class="status">В библиотеке</div>
+   </div>
   </div>
  </section>
+
+ <section id="development" class="development">
+  <div class="development-title">
+   <h2>🛠️ Разработка VITEGAME</h2>
+  </div>
+  <p class="development-intro">
+   Здесь появляются наши будущие игры. Следи за обновлениями!
+  </p>
+
+  <div class="games">
+
+   <div class="game">
+    <div class="game-icon">⛏️</div>
+    <h3>БЕЗУМНАЯ ШАХТА</h3>
+    <small>
+     Спускайся глубже, исследуй шахту и узнай,
+     что скрывается под землёй.
+    </small>
+    <div class="status">В РАЗРАБОТКЕ</div>
+   </div>
+
+   <div class="game">
+    <div class="game-icon">🌌</div>
+    <h3>NEON DRIVE</h3>
+    <small>Неоновые трассы и высокие скорости.</small>
+    <div class="status">В РАЗРАБОТКЕ</div>
+   </div>
+
+   <div class="game">
+    <div class="game-icon">🚀</div>
+    <h3>SPACE RUNNER</h3>
+    <small>Космические приключения и испытания.</small>
+    <div class="status">В РАЗРАБОТКЕ</div>
+   </div>
+
+  </div>
+ </section>
+
  <section id="profile">
   <h2>Профиль игрока</h2>
   <p>🪙 Монеты: <span id="coins">0</span></p>
  </section>
+
 </main>
+
 <script>
-document.getElementById('coins').textContent=localStorage.getItem('vgcoins')||'0';
+document.getElementById('coins').textContent =
+ localStorage.getItem('vgcoins') || '0';
 </script>
+
 </body>
 </html>
