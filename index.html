@@ -70,7 +70,7 @@ small{color:#94a9c5}
     <div style="font-size:35px">🚗</div>
     <h3>BMW DRIVE</h3>
     <small>Гоночная игра</small><br><br>
-    <button onclick="startGame()">▶ Играть</button>
+    <button id="playBMW">▶ Играть</button>
    </div>
   </div>
  </section>
@@ -85,7 +85,7 @@ small{color:#94a9c5}
 
 <div id="gameScreen">
  <div class="gameTop">
-  <button onclick="exitGame()">← В меню</button>
+  <button id="backMenu">← В меню</button>
   <b>🚗 BMW DRIVE</b>
   <span>🪙 <span id="gameCoins">0</span></span>
  </div>
@@ -104,6 +104,7 @@ small{color:#94a9c5}
 const $=id=>document.getElementById(id);
 let coins=Number(localStorage.getItem('vgcoins')||0);
 let best=Number(localStorage.getItem('vgbest')||0);
+
 function updateProfile(){
  $('coins').textContent=coins;
  $('best').textContent=best;
@@ -112,8 +113,9 @@ updateProfile();
 
 const canvas=$('gameCanvas');
 const ctx=canvas.getContext('2d');
+
 let running=false,animation=0;
-let lane=1,carX=450,roadOffset=0,distance=0;
+let lane=1,carX=450,distance=0;
 let objects=[],lastSpawn=0,lastTime=0;
 let speed=5;
 
@@ -121,8 +123,12 @@ function startGame(){
  $('menu').style.display='none';
  $('gameScreen').style.display='block';
  running=true;
- lane=1;carX=450;roadOffset=0;distance=0;
- objects=[];speed=5;lastSpawn=0;
+ lane=1;
+ carX=450;
+ distance=0;
+ objects=[];
+ speed=5;
+ lastSpawn=performance.now();
  $('gameCoins').textContent=coins;
  $('distance').textContent=0;
  lastTime=performance.now();
@@ -139,32 +145,47 @@ function exitGame(){
  window.scrollTo(0,0);
 }
 
+$('playBMW').addEventListener('click',startGame);
+$('backMenu').addEventListener('click',exitGame);
+
 function moveLeft(){lane=Math.max(0,lane-1)}
 function moveRight(){lane=Math.min(2,lane+1)}
 
-$('left').addEventListener('pointerdown',e=>{e.preventDefault();moveLeft()});
-$('right').addEventListener('pointerdown',e=>{e.preventDefault();moveRight()});
+$('left').addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ moveLeft();
+});
+$('right').addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ moveRight();
+});
 
 document.addEventListener('keydown',e=>{
  if(!running)return;
- if(e.key==='ArrowLeft'||e.key==='a')moveLeft();
- if(e.key==='ArrowRight'||e.key==='d')moveRight();
+ if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')moveLeft();
+ if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')moveRight();
 });
 
 function drawRoad(){
  ctx.fillStyle='#182a20';
  ctx.fillRect(0,0,900,600);
+
  ctx.fillStyle='#333a43';
  ctx.beginPath();
- ctx.moveTo(170,0);ctx.lineTo(730,0);
- ctx.lineTo(900,600);ctx.lineTo(0,600);
- ctx.closePath();ctx.fill();
+ ctx.moveTo(170,0);
+ ctx.lineTo(730,0);
+ ctx.lineTo(900,600);
+ ctx.lineTo(0,600);
+ ctx.closePath();
+ ctx.fill();
 
  ctx.strokeStyle='#e8e8e8';
  ctx.lineWidth=7;
  ctx.beginPath();
- ctx.moveTo(170,0);ctx.lineTo(0,600);
- ctx.moveTo(730,0);ctx.lineTo(900,600);
+ ctx.moveTo(170,0);
+ ctx.lineTo(0,600);
+ ctx.moveTo(730,0);
+ ctx.lineTo(900,600);
  ctx.stroke();
 
  for(let i=1;i<=2;i++){
@@ -173,7 +194,8 @@ function drawRoad(){
   ctx.lineWidth=4;
   ctx.setLineDash([35,30]);
   ctx.beginPath();
-  ctx.moveTo(x,0);ctx.lineTo(450+(x-450)*1.6,600);
+  ctx.moveTo(x,0);
+  ctx.lineTo(450+(x-450)*1.6,600);
   ctx.stroke();
  }
  ctx.setLineDash([]);
@@ -184,15 +206,14 @@ function drawCar(x,y,scale=1){
  ctx.translate(x,y);
  ctx.scale(scale,scale);
 
- // Колёса
  ctx.fillStyle='#090b10';
  ctx.fillRect(-47,-8,17,48);
  ctx.fillRect(30,-8,17,48);
 
- // Кузов
  ctx.fillStyle='#1268d5';
  ctx.beginPath();
- ctx.moveTo(-42,30);ctx.lineTo(-38,-40);
+ ctx.moveTo(-42,30);
+ ctx.lineTo(-38,-40);
  ctx.quadraticCurveTo(-35,-60,-20,-65);
  ctx.lineTo(20,-65);
  ctx.quadraticCurveTo(35,-60,38,-40);
@@ -200,29 +221,24 @@ function drawCar(x,y,scale=1){
  ctx.quadraticCurveTo(0,48,-42,30);
  ctx.fill();
 
- // Стекло
  ctx.fillStyle='#172c43';
  ctx.beginPath();
- ctx.moveTo(-27,-27);ctx.lineTo(-19,-54);
- ctx.lineTo(19,-54);ctx.lineTo(27,-27);
- ctx.closePath();ctx.fill();
+ ctx.moveTo(-27,-27);
+ ctx.lineTo(-19,-54);
+ ctx.lineTo(19,-54);
+ ctx.lineTo(27,-27);
+ ctx.closePath();
+ ctx.fill();
 
- // Крыша
  ctx.fillStyle='#2086ef';
  ctx.fillRect(-25,-26,50,5);
 
- // Фары
  ctx.fillStyle='#d9f8ff';
  ctx.fillRect(-34,20,13,7);
  ctx.fillRect(21,20,13,7);
 
- // Решётка
  ctx.fillStyle='#101722';
  ctx.fillRect(-13,31,26,6);
- ctx.strokeStyle='#a7c7e9';
- ctx.lineWidth=2;
- ctx.beginPath();
- ctx.moveTo(0,31);ctx.lineTo(0,37);ctx.stroke();
 
  ctx.restore();
 }
@@ -240,6 +256,7 @@ function drawObjects(dt){
  for(let i=objects.length-1;i>=0;i--){
   let o=objects[i];
   o.y+=speed*dt/16;
+
   let x=450+(o.lane-1)*186;
   let perspective=0.55+o.y/600*0.7;
   x=450+(x-450)*perspective;
@@ -261,7 +278,7 @@ function drawObjects(dt){
 
   if(o.y>490&&o.y<560&&o.lane===lane){
    if(o.type==='coin'){
-    coins+=1;
+    coins++;
     localStorage.setItem('vgcoins',coins);
     $('gameCoins').textContent=coins;
     objects.splice(i,1);
@@ -271,19 +288,23 @@ function drawObjects(dt){
     return;
    }
   }
+
   if(o.y>650)objects.splice(i,1);
  }
 }
 
 function endGame(){
+ if(!running)return;
  running=false;
+
  if(distance>best){
   best=distance;
   localStorage.setItem('vgbest',best);
  }
  updateProfile();
+
  setTimeout(()=>{
-  if(!$('gameScreen').style.display||$('gameScreen').style.display==='none')return;
+  if($('gameScreen').style.display==='none')return;
   alert('Авария! Ты проехал '+distance+' м.');
   exitGame();
  },100);
@@ -291,18 +312,20 @@ function endGame(){
 
 function loop(time){
  if(!running)return;
+
  let dt=Math.min(time-lastTime,40);
  lastTime=time;
- ctx.clearRect(0,0,900,600);
 
- roadOffset=(roadOffset+speed*dt/16)%65;
+ ctx.clearRect(0,0,900,600);
  drawRoad();
 
  if(time-lastSpawn>850){
   spawnObject();
   lastSpawn=time;
  }
+
  drawObjects(dt);
+ if(!running)return;
 
  let targetX=450+(lane-1)*186;
  carX+=(targetX-carX)*0.18;
