@@ -6,14 +6,12 @@
 <title>VITEGAME</title>
 <style>
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{margin:0;background:#090e19;color:white;font-family:Arial,sans-serif}
 header{padding:18px 6%;background:#101a2b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
 .logo{font-size:27px;font-weight:900;letter-spacing:2px}
 .logo span{color:#28d9ff}
 nav{display:flex;gap:18px;flex-wrap:wrap}
 nav a{color:#b9c9df;text-decoration:none}
-nav a:hover{color:#28d9ff}
 main{padding:30px 6%}
 section{margin-bottom:35px}
 .hero{padding:35px;border-radius:16px;background:linear-gradient(120deg,#153b60,#161d39);border:1px solid #28547b}
@@ -26,9 +24,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .game h3{margin:10px 0}
 small{color:#94a9c5}
 .status{display:inline-block;margin-top:10px;padding:6px 10px;border-radius:20px;background:#25344b;color:#8eeaff;font-size:12px}
-#gameScreen,#mineScreen{display:none;padding:15px 3%;min-height:90vh;background:#080d17}
+#gameScreen,#mineScreen,#spaceScreen{display:none;padding:15px 3%;min-height:90vh;background:#080d17}
 .gameTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-#gameCanvas{display:block;width:100%;max-width:900px;height:auto;margin:auto;background:#111827;border:2px solid #253b58;border-radius:12px;touch-action:none}
+canvas{display:block;width:100%;max-width:900px;height:auto;margin:auto;border:2px solid #253b58;border-radius:12px;touch-action:none}
+#gameCanvas{background:#111827}
+#spaceCanvas{background:#030817}
 .gameInfo{text-align:center;margin:10px}
 .controls{display:flex;justify-content:center;gap:25px;margin:14px}
 .controls button{width:100px;font-size:23px}
@@ -78,25 +78,18 @@ small{color:#94a9c5}
   <h2>Магазин</h2>
   <div class="games">
    <div class="game">🚗<h3>BMW DRIVE</h3><small>Гоночная игра</small><div class="status">Доступна</div></div>
-   <div class="game">⛏️<h3>БЕЗУМНАЯ ШАХТА</h3><small>Исследуй шахту и ищи рубины!</small><div class="status">Доступна</div></div>
+   <div class="game">⛏️<h3>БЕЗУМНАЯ ШАХТА</h3><small>Добывай ресурсы и создавай кирки!</small><div class="status">Доступна</div></div>
    <div class="game">🌌<h3>NEON DRIVE</h3><small>Скоро</small></div>
-   <div class="game">🚀<h3>SPACE RUNNER</h3><small>Скоро</small></div>
+   <div class="game">🚀<h3>SPACE RUNNER</h3><small>Космическая игра</small><div class="status">Доступна</div></div>
   </div>
  </section>
 
  <section id="library">
   <h2>Моя библиотека</h2>
   <div class="games">
-   <div class="game">
-    <div style="font-size:35px">🚗</div>
-    <h3>BMW DRIVE</h3><small>Гоночная игра</small><br><br>
-    <button onclick="startGame()">▶ Играть</button>
-   </div>
-   <div class="game">
-    <div style="font-size:35px">⛏️</div>
-    <h3>БЕЗУМНАЯ ШАХТА</h3><small>Добывай камни и ищи рубины</small><br><br>
-    <button onclick="openMine()">▶ Играть</button>
-   </div>
+   <div class="game">🚗<h3>BMW DRIVE</h3><small>Гоночная игра</small><br><br><button onclick="startGame()">▶ Играть</button></div>
+   <div class="game">⛏️<h3>БЕЗУМНАЯ ШАХТА</h3><small>Добывай камни и ищи рубины</small><br><br><button onclick="openMine()">▶ Играть</button></div>
+   <div class="game">🚀<h3>SPACE RUNNER</h3><small>Космический раннер</small><br><br><button onclick="startSpace()">▶ Играть</button></div>
   </div>
  </section>
 
@@ -106,6 +99,7 @@ small{color:#94a9c5}
   <p>🏆 Рекорд BMW DRIVE: <span id="best">0</span> м</p>
   <p>❤️ Рубины в шахте: <span id="menuRubies">0</span></p>
   <p>💎 Алмазы: <span id="menuDiamonds">0</span></p>
+  <p>🚀 Рекорд SPACE RUNNER: <span id="spaceBest">0</span></p>
  </section>
 </main>
 </div>
@@ -118,18 +112,9 @@ small{color:#94a9c5}
   <span>🪙 <span id="gameCoins">0</span></span>
  </div>
  <canvas id="gameCanvas" width="900" height="600"></canvas>
- <div class="gameInfo">
-  <b>Дистанция: <span id="distance">0</span> м</b>
-  <p>Объезжай препятствия и собирай монеты!</p>
- </div>
- <div class="controls">
-  <button id="left">◀</button>
-  <button id="right">▶</button>
- </div>
- <div class="achievements">
-  <h3>🏆 Достижения BMW DRIVE</h3>
-  <div id="bmwAchievements"></div>
- </div>
+ <div class="gameInfo"><b>Дистанция: <span id="distance">0</span> м</b><p>Объезжай препятствия и собирай монеты!</p></div>
+ <div class="controls"><button id="left">◀</button><button id="right">▶</button></div>
+ <div class="achievements"><h3>🏆 Достижения BMW DRIVE</h3><div id="bmwAchievements"></div></div>
 </div>
 
 <!-- БЕЗУМНАЯ ШАХТА -->
@@ -139,53 +124,95 @@ small{color:#94a9c5}
   <b>⛏️ БЕЗУМНАЯ ШАХТА</b>
   <span>💎 <span id="mineDiamondTop">0</span></span>
  </div>
-
  <div class="mineWorld">
   <h2 style="text-align:center">⛏️ Заброшенная шахта</h2>
-  <p style="text-align:center;color:#c5b29d">В глубине шахты могут скрываться редкие рубины...</p>
-  <div class="mineRock">🪨</div>
+  <p style="text-align:center;color:#c5b29d">Исследуй шахту, добывай ресурсы и создавай инструменты!</p>
+  <div class="mineRock">⛏️🪨</div>
 
   <div class="mineStats">
    <div class="stat">🪨 Камни<b id="stones">0</b></div>
    <div class="stat">❤️ Рубины<b id="rubies">0</b></div>
    <div class="stat">💎 Алмазы<b id="diamonds">0</b></div>
+   <div class="stat">🌳 Дерево<b id="wood">0</b></div>
+   <div class="stat">🔩 Железо<b id="iron">0</b></div>
    <div class="stat">⛏️ Всего добыто<b id="mined">0</b></div>
+  </div>
+
+  <div class="stat">
+   Твоя кирка: <b id="pickaxeName">Руки</b>
+   <small id="pickaxeMultiplier">Множитель ×1</small>
   </div>
 
   <div class="mineActions">
    <button onclick="mineRock()">⛏️ ДОБЫВАТЬ</button>
    <p><small>Шанс рубина: 0,2% · Шанс камня: 99,8%</small></p>
+   <p><small>Дополнительная добыча: дерево 20% · железо 10%</small></p>
   </div>
 
-  <div class="mineLog" id="mineLog">Ты стоишь перед залежами камня. Начинай добычу!</div>
+  <div class="mineLog" id="mineLog">Ты стоишь перед залежами шахты. Начинай добычу!</div>
 
   <hr style="border-color:#493c31;margin:25px 0">
 
-  <h2>💎 Мастерская крафта</h2>
+  <h2>🔨 Мастерская инструментов</h2>
+  <div class="stat">
+   <b>🪨 Каменная кирка</b>
+   <p>Цена: 10 дерева + 5 железа</p>
+   <p>Множитель добычи: ×1,5</p>
+   <button id="stonePickButton" onclick="craftPickaxe('stone')">Создать каменную кирку</button>
+  </div>
+  <div class="stat">
+   <b>⚙️ Железная кирка</b>
+   <p>Цена: 20 дерева + 15 железа</p>
+   <p>Множитель добычи: ×2,5</p>
+   <button id="ironPickButton" onclick="craftPickaxe('iron')">Создать железную кирку</button>
+  </div>
+
+  <hr style="border-color:#493c31;margin:25px 0">
+  <h2>💎 Мастерская крафта алмазов</h2>
   <p>Для создания алмаза нужны 15 рубинов.</p>
   <p>Шанс успеха: <b style="color:#63eaff">0,45%</b></p>
   <button id="craftButton" onclick="craftDiamond()">💎 Попытаться создать алмаз</button>
   <p id="craftStatus">Рубинов: 0 / 15</p>
  </div>
+ <div class="achievements"><h3>🏆 Достижения БЕЗУМНОЙ ШАХТЫ</h3><div id="mineAchievements"></div></div>
+</div>
 
+<!-- SPACE RUNNER -->
+<div id="spaceScreen">
+ <div class="gameTop">
+  <button onclick="exitSpace()">← В меню</button>
+  <b>🚀 SPACE RUNNER</b>
+  <span>🪙 <span id="spaceCoins">0</span></span>
+ </div>
+ <canvas id="spaceCanvas" width="900" height="600"></canvas>
+ <div class="gameInfo">
+  <b>Счёт: <span id="spaceScore">0</span></b>
+  <p>Управляй кораблём, уворачивайся от астероидов и собирай монеты!</p>
+ </div>
+ <div class="controls">
+  <button id="spaceLeft">◀</button>
+  <button id="spaceRight">▶</button>
+ </div>
  <div class="achievements">
-  <h3>🏆 Достижения БЕЗУМНОЙ ШАХТЫ</h3>
-  <div id="mineAchievements"></div>
+  <h3>🏆 Достижения SPACE RUNNER</h3>
+  <div id="spaceAchievements"></div>
  </div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
 const readNumber=(key,def=0)=>Number(localStorage.getItem(key)??def);
-let coins=readNumber('vgcoins');
-let best=readNumber('vgbest');
+let coins=readNumber('vgcoins'),best=readNumber('vgbest');
+let spaceBest=readNumber('vg_space_best');
 
 function updateProfile(){
  $('coins').textContent=coins;
  $('best').textContent=best;
  $('menuRubies').textContent=mineData.rubies;
  $('menuDiamonds').textContent=mineData.diamonds;
+ $('spaceBest').textContent=spaceBest;
 }
+
 const bmwAchievementList=[
  ['first','🏁 Первая поездка','Начни свою первую гонку.'],
  ['distance','🛣️ Дальняя дорога','Проедь 1000 метров за одну гонку.'],
@@ -202,20 +229,31 @@ function unlockBMW(id){
 }
 function renderBMWAchievements(){
  $('bmwAchievements').innerHTML=bmwAchievementList.map(a=>
-  `<div class="achievement ${bmwData[a[0]]?'':'locked'}"><b>${a[1]} ${bmwData[a[0]]?'✓':'🔒'}</b><small>${a[2]}</small></div>`
- ).join('');
+ `<div class="achievement ${bmwData[a[0]]?'':'locked'}"><b>${a[1]} ${bmwData[a[0]]?'✓':'🔒'}</b><small>${a[2]}</small></div>`).join('');
 }
 
 const mineAchievementList=[
- ['first','⛏️ Первый удар','Добудь свой первый камень.'],
+ ['first','⛏️ Первый удар','Добудь свой первый ресурс.'],
  ['ruby','❤️ Редкая находка','Найди первый рубин.'],
  ['ten','💖 Рубиновая коллекция','Собери 10 рубинов одновременно.'],
  ['diamond','💎 Первый алмаз','Создай свой первый алмаз.'],
- ['hundred','🪨 Шахтёр','Добудь 100 камней и рубинов.']
+ ['hundred','🪨 Шахтёр','Добудь 100 ресурсов.'],
+ ['wood','🌳 Лесоруб','Добудь первое дерево.'],
+ ['iron','🔩 Металлург','Добудь первое железо.'],
+ ['stonepick','⛏️ Каменный мастер','Создай каменную кирку.'],
+ ['ironpick','⚙️ Железный мастер','Создай железную кирку.']
 ];
+
 let mineData=JSON.parse(localStorage.getItem('vg_mine_data')||'null')||{
- stones:0,rubies:0,diamonds:0,mined:0,achievements:{}
+ stones:0,rubies:0,diamonds:0,wood:0,iron:0,mined:0,
+ pickaxe:'none',fraction:0,achievements:{}
 };
+mineData.wood=mineData.wood||0;
+mineData.iron=mineData.iron||0;
+mineData.pickaxe=mineData.pickaxe||'none';
+mineData.fraction=mineData.fraction||0;
+mineData.achievements=mineData.achievements||{};
+
 function saveMine(){
  localStorage.setItem('vg_mine_data',JSON.stringify(mineData));
  updateMineUI();
@@ -228,17 +266,25 @@ function unlockMine(id){
 }
 function renderMineAchievements(){
  $('mineAchievements').innerHTML=mineAchievementList.map(a=>
-  `<div class="achievement ${mineData.achievements[a[0]]?'':'locked'}"><b>${a[1]} ${mineData.achievements[a[0]]?'✓':'🔒'}</b><small>${a[2]}</small></div>`
- ).join('');
+ `<div class="achievement ${mineData.achievements[a[0]]?'':'locked'}"><b>${a[1]} ${mineData.achievements[a[0]]?'✓':'🔒'}</b><small>${a[2]}</small></div>`).join('');
 }
 function updateMineUI(){
  $('stones').textContent=mineData.stones;
  $('rubies').textContent=mineData.rubies;
  $('diamonds').textContent=mineData.diamonds;
+ $('wood').textContent=mineData.wood;
+ $('iron').textContent=mineData.iron;
  $('mined').textContent=mineData.mined;
  $('mineDiamondTop').textContent=mineData.diamonds;
  $('craftStatus').textContent='Рубинов: '+mineData.rubies+' / 15';
  $('craftButton').disabled=mineData.rubies<15;
+
+ const names={none:'Руки',stone:'Каменная кирка',iron:'Железная кирка'};
+ const mult={none:1,stone:1.5,iron:2.5};
+ $('pickaxeName').textContent=names[mineData.pickaxe];
+ $('pickaxeMultiplier').textContent='Множитель ×'+mult[mineData.pickaxe];
+ $('stonePickButton').disabled=mineData.pickaxe!=='none'||mineData.wood<10||mineData.iron<5;
+ $('ironPickButton').disabled=mineData.pickaxe==='iron'||mineData.wood<20||mineData.iron<15;
  updateProfile();
 }
 function openMine(){
@@ -256,24 +302,61 @@ function exitMine(){
 function mineRock(){
  const ruby=Math.random()<0.002;
  mineData.mined++;
+
+ const multiplier={none:1,stone:1.5,iron:2.5}[mineData.pickaxe];
+ function amount(){
+  let whole=Math.floor(multiplier);
+  let extra=multiplier-whole;
+  if(Math.random()<extra)whole++;
+  return whole;
+ }
+
+ let message='';
  if(ruby){
   mineData.rubies++;
-  $('mineLog').textContent='❤️ НЕВЕРОЯТНО! Ты нашёл РУБИН!';
+  message='❤️ НЕВЕРОЯТНО! Ты нашёл РУБИН!';
   unlockMine('ruby');
   if(mineData.rubies>=10)unlockMine('ten');
  }else{
-  mineData.stones++;
-  $('mineLog').textContent='🪨 Ты добыл обычный камень.';
+  let stones=amount();
+  mineData.stones+=stones;
+  message='🪨 Ты добыл '+stones+' камней.';
  }
+
+ if(Math.random()<0.20){
+  let n=amount();mineData.wood+=n;
+  message+=' 🌳 Дерево: +'+n+'.';
+  unlockMine('wood');
+ }
+ if(Math.random()<0.10){
+  let n=amount();mineData.iron+=n;
+  message+=' 🔩 Железо: +'+n+'.';
+  unlockMine('iron');
+ }
+
+ $('mineLog').textContent=message;
  if(mineData.mined===1)unlockMine('first');
  if(mineData.mined>=100)unlockMine('hundred');
  saveMine();
 }
-function craftDiamond(){
- if(mineData.rubies<15){
-  $('mineLog').textContent='Недостаточно рубинов! Нужно 15.';
-  return;
+function craftPickaxe(type){
+ if(type==='stone'){
+  if(mineData.pickaxe!=='none'||mineData.wood<10||mineData.iron<5)return;
+  mineData.wood-=10;mineData.iron-=5;
+  mineData.pickaxe='stone';
+  $('mineLog').textContent='⛏️ Ты создал каменную кирку! Множитель добычи ×1,5.';
+  unlockMine('stonepick');
+ }else{
+  if(mineData.pickaxe==='iron'||mineData.wood<20||mineData.iron<15)return;
+  mineData.wood-=20;mineData.iron-=15;
+  mineData.pickaxe='iron';
+  $('mineLog').textContent='⚙️ Ты создал железную кирку! Множитель добычи ×2,5.';
+  unlockMine('ironpick');
  }
+ saveMine();
+}
+function craftDiamond(){
+ if(mineData.rubies<15)return;
  mineData.rubies-=15;
  if(Math.random()<0.0045){
   mineData.diamonds++;
@@ -286,18 +369,15 @@ function craftDiamond(){
 }
 
 // BMW DRIVE
-const canvas=$('gameCanvas');
-const ctx=canvas.getContext('2d');
-let running=false,animation=0;
-let lane=1,carX=450,distance=0;
+const canvas=$('gameCanvas'),ctx=canvas.getContext('2d');
+let running=false,animation=0,lane=1,carX=450,distance=0;
 let objects=[],lastSpawn=0,lastTime=0,speed=5;
+
 function startGame(){
  $('menu').style.display='none';
  $('gameScreen').style.display='block';
- running=true;
- lane=1;carX=450;distance=0;objects=[];speed=5;lastSpawn=0;
- $('gameCoins').textContent=coins;
- $('distance').textContent=0;
+ running=true;lane=1;carX=450;distance=0;objects=[];speed=5;lastSpawn=0;
+ $('gameCoins').textContent=coins;$('distance').textContent=0;
  unlockBMW('first');
  lastTime=performance.now();
  cancelAnimationFrame(animation);
@@ -305,21 +385,23 @@ function startGame(){
  renderBMWAchievements();
 }
 function exitGame(){
- running=false;
- cancelAnimationFrame(animation);
- $('gameScreen').style.display='none';
- $('menu').style.display='block';
- updateProfile();
- window.scrollTo(0,0);
+ running=false;cancelAnimationFrame(animation);
+ $('gameScreen').style.display='none';$('menu').style.display='block';
+ updateProfile();window.scrollTo(0,0);
 }
 function moveLeft(){lane=Math.max(0,lane-1)}
 function moveRight(){lane=Math.min(2,lane+1)}
 $('left').addEventListener('pointerdown',e=>{e.preventDefault();moveLeft()});
 $('right').addEventListener('pointerdown',e=>{e.preventDefault();moveRight()});
 document.addEventListener('keydown',e=>{
- if(!running)return;
- if(e.key==='ArrowLeft'||e.key==='a')moveLeft();
- if(e.key==='ArrowRight'||e.key==='d')moveRight();
+ if(running){
+  if(e.key==='ArrowLeft'||e.key==='a')moveLeft();
+  if(e.key==='ArrowRight'||e.key==='d')moveRight();
+ }
+ if(spaceRunning){
+  if(e.key==='ArrowLeft'||e.key==='a')spaceMove(-1);
+  if(e.key==='ArrowRight'||e.key==='d')spaceMove(1);
+ }
 });
 function drawRoad(){
  ctx.fillStyle='#182a20';ctx.fillRect(0,0,900,600);
@@ -344,12 +426,9 @@ function drawCar(x,y,scale=1){
  ctx.fillStyle='#172c43';ctx.beginPath();ctx.moveTo(-27,-27);ctx.lineTo(-19,-54);ctx.lineTo(19,-54);ctx.lineTo(27,-27);ctx.closePath();ctx.fill();
  ctx.fillStyle='#2086ef';ctx.fillRect(-25,-26,50,5);
  ctx.fillStyle='#d9f8ff';ctx.fillRect(-34,20,13,7);ctx.fillRect(21,20,13,7);
- ctx.fillStyle='#101722';ctx.fillRect(-13,31,26,6);
  ctx.restore();
 }
-function spawnObject(){
- objects.push({lane:Math.floor(Math.random()*3),y:-40,type:Math.random()<0.65?'obstacle':'coin'});
-}
+function spawnObject(){objects.push({lane:Math.floor(Math.random()*3),y:-40,type:Math.random()<0.65?'obstacle':'coin'});}
 function drawObjects(dt){
  for(let i=objects.length-1;i>=0;i--){
   let o=objects[i];o.y+=speed*dt/16;
@@ -361,7 +440,6 @@ function drawObjects(dt){
    ctx.fillStyle='#fff0a0';ctx.font='bold 17px Arial';ctx.fillText('$',x-5,o.y+6);
   }else{
    ctx.fillStyle='#a52b32';ctx.fillRect(x-23*perspective,o.y-20*perspective,46*perspective,40*perspective);
-   ctx.fillStyle='#ff6666';ctx.fillRect(x-15*perspective,o.y-15*perspective,30*perspective,9*perspective);
   }
   if(o.y>490&&o.y<560&&o.lane===lane){
    if(o.type==='coin'){
@@ -402,10 +480,133 @@ function loop(time){
  animation=requestAnimationFrame(loop);
 }
 
+// SPACE RUNNER
+const spaceCanvas=$('spaceCanvas'),sctx=spaceCanvas.getContext('2d');
+let spaceRunning=false,spaceAnimation=0;
+let shipX=450,spaceScore=0,spaceObjects=[],spaceLast=0,spaceTime=0;
+let stars=Array.from({length:90},()=>({x:Math.random()*900,y:Math.random()*600,s:1+Math.random()*3}));
+let spaceData=JSON.parse(localStorage.getItem('vg_space_data')||'{}');
+const spaceAchievementList=[
+ ['first','🚀 Первый полёт','Начни первую космическую поездку.'],
+ ['score','🌌 Исследователь','Набери 500 очков за полёт.'],
+ ['collector','🪙 Космический коллекционер','Собери 20 монет за всё время.']
+];
+spaceData.achievements=spaceData.achievements||{};
+spaceData.coins=spaceData.coins||0;
+
+function saveSpace(){
+ localStorage.setItem('vg_space_data',JSON.stringify(spaceData));
+ renderSpaceAchievements();
+}
+function unlockSpace(id){
+ if(spaceData.achievements[id])return;
+ spaceData.achievements[id]=true;saveSpace();
+}
+function renderSpaceAchievements(){
+ $('spaceAchievements').innerHTML=spaceAchievementList.map(a=>
+ `<div class="achievement ${spaceData.achievements[a[0]]?'':'locked'}"><b>${a[1]} ${spaceData.achievements[a[0]]?'✓':'🔒'}</b><small>${a[2]}</small></div>`).join('');
+}
+function spaceMove(direction){
+ shipX=Math.max(45,Math.min(855,shipX+direction*65));
+}
+$('spaceLeft').addEventListener('pointerdown',e=>{e.preventDefault();spaceMove(-1)});
+$('spaceRight').addEventListener('pointerdown',e=>{e.preventDefault();spaceMove(1)});
+
+function startSpace(){
+ $('menu').style.display='none';$('spaceScreen').style.display='block';
+ spaceRunning=true;shipX=450;spaceScore=0;spaceObjects=[];spaceLast=0;
+ $('spaceScore').textContent=0;
+ $('spaceCoins').textContent=spaceData.coins;
+ unlockSpace('first');
+ spaceTime=performance.now();
+ cancelAnimationFrame(spaceAnimation);
+ spaceAnimation=requestAnimationFrame(spaceLoop);
+ renderSpaceAchievements();
+}
+function exitSpace(){
+ spaceRunning=false;cancelAnimationFrame(spaceAnimation);
+ $('spaceScreen').style.display='none';$('menu').style.display='block';
+ updateProfile();window.scrollTo(0,0);
+}
+function drawShip(x,y){
+ sctx.save();sctx.translate(x,y);
+ sctx.fillStyle='#25dfff';sctx.beginPath();
+ sctx.moveTo(0,-38);sctx.lineTo(29,30);sctx.lineTo(0,18);sctx.lineTo(-29,30);sctx.closePath();sctx.fill();
+ sctx.fillStyle='#a5f4ff';sctx.beginPath();sctx.arc(0,-5,9,0,Math.PI*2);sctx.fill();
+ sctx.fillStyle='#ff8a28';sctx.beginPath();sctx.moveTo(-10,28);sctx.lineTo(0,52+Math.random()*15);sctx.lineTo(10,28);sctx.fill();
+ sctx.restore();
+}
+function spawnSpaceObject(){
+ spaceObjects.push({
+  x:70+Math.random()*760,y:-35,
+  type:Math.random()<0.78?'asteroid':'coin',
+  size:Math.random()*13+18,
+  speed:2+Math.min(5,spaceScore/400)
+ });
+}
+function spaceLoop(time){
+ if(!spaceRunning)return;
+ let dt=Math.min(time-spaceTime,40);spaceTime=time;
+ sctx.clearRect(0,0,900,600);
+ sctx.fillStyle='#030817';sctx.fillRect(0,0,900,600);
+ stars.forEach(st=>{
+  st.y+=st.s*dt/12;
+  if(st.y>600){st.y=0;st.x=Math.random()*900;}
+  sctx.fillStyle='#b9eaff';sctx.globalAlpha=.35+st.s/5;
+  sctx.fillRect(st.x,st.y,st.s,st.s);
+ });
+ sctx.globalAlpha=1;
+ if(time-spaceLast>700){spawnSpaceObject();spaceLast=time;}
+ for(let i=spaceObjects.length-1;i>=0;i--){
+  let o=spaceObjects[i];o.y+=o.speed*dt/16;
+  if(o.type==='coin'){
+   sctx.fillStyle='#ffd43b';sctx.beginPath();sctx.arc(o.x,o.y,12,0,Math.PI*2);sctx.fill();
+   sctx.fillStyle='#fff';sctx.font='bold 15px Arial';sctx.fillText('$',o.x-5,o.y+5);
+  }else{
+   sctx.fillStyle='#8c8d99';sctx.beginPath();
+   sctx.arc(o.x,o.y,o.size,0,Math.PI*2);sctx.fill();
+   sctx.fillStyle='#555967';sctx.beginPath();
+   sctx.arc(o.x-7,o.y-5,5,0,Math.PI*2);sctx.fill();
+  }
+  if(Math.abs(o.x-shipX)<o.size+17&&Math.abs(o.y-510)<o.size+22){
+   if(o.type==='coin'){
+    spaceData.coins++;coins++;
+    localStorage.setItem('vgcoins',coins);
+    $('spaceCoins').textContent=spaceData.coins;
+    $('coins').textContent=coins;
+    if(spaceData.coins>=20)unlockSpace('collector');
+    spaceObjects.splice(i,1);continue;
+   }else{
+    finishSpace();return;
+   }
+  }
+  if(o.y>640)spaceObjects.splice(i,1);
+ }
+ drawShip(shipX,510);
+ spaceScore+=Math.max(1,Math.floor(dt/30));
+ $('spaceScore').textContent=spaceScore;
+ if(spaceScore>=500)unlockSpace('score');
+ spaceAnimation=requestAnimationFrame(spaceLoop);
+}
+function finishSpace(){
+ spaceRunning=false;
+ if(spaceScore>spaceBest){
+  spaceBest=spaceScore;
+  localStorage.setItem('vg_space_best',spaceBest);
+ }
+ updateProfile();
+ setTimeout(()=>{
+  if($('spaceScreen').style.display==='none')return;
+  alert('💥 Корабль столкнулся с астероидом! Счёт: '+spaceScore);
+  exitSpace();
+ },100);
+}
+
 updateProfile();
 updateMineUI();
 renderBMWAchievements();
 renderMineAchievements();
+renderSpaceAchievements();
 </script>
 </body>
-</html>
+ </html>
