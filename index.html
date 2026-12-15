@@ -2,148 +2,64 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VITEGAME</title>
 <style>
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
- margin:0;
- background:#090e19;
- color:white;
- font-family:Arial,sans-serif
-}
-header{
- padding:20px 6%;
- background:#101a2b;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:20px;
- flex-wrap:wrap
-}
-.logo{
- font-size:27px;
- font-weight:900;
- letter-spacing:2px
-}
+body{margin:0;background:#090e19;color:white;font-family:Arial,sans-serif}
+header{padding:18px 6%;background:#101a2b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px}
 .logo span{color:#28d9ff}
-nav{display:flex;gap:20px;flex-wrap:wrap}
-nav a{
- color:#b9c9df;
- text-decoration:none;
- transition:.2s
-}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:#b9c9df;text-decoration:none}
 nav a:hover{color:#28d9ff}
-main{padding:35px 6%}
-section{margin-bottom:38px}
-.hero{
- padding:35px;
- border-radius:16px;
- background:linear-gradient(120deg,#153b60,#161d39);
- border:1px solid #28547b
-}
-.hero h1{font-size:42px;margin:12px 0}
-button{
- background:#20c8ed;
- color:#07111d;
- border:0;
- padding:13px 25px;
- border-radius:8px;
- font-weight:bold;
- cursor:pointer
-}
+main{padding:30px 6%}
+section{margin-bottom:35px}
+.hero{padding:35px;border-radius:16px;background:linear-gradient(120deg,#153b60,#161d39);border:1px solid #28547b}
+.hero h1{font-size:38px}
+button{background:#20c8ed;color:#07111d;border:0;padding:13px 22px;border-radius:8px;font-weight:bold;cursor:pointer}
 button:hover{background:#65e4ff}
-.games{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
- gap:16px;
- margin-top:20px
-}
-.game{
- background:#141f32;
- padding:20px;
- border-radius:12px;
- min-height:145px;
- border:1px solid #223653;
- transition:.2s
-}
-.game:hover{
- transform:translateY(-4px);
- border-color:#28d9ff
-}
-.game h3{margin:10px 0 8px}
-.game-icon{font-size:35px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:18px}
+.game{background:#141f32;padding:20px;border-radius:12px;border:1px solid #223653}
+.game h3{margin:10px 0}
 small{color:#94a9c5}
-.status{
- display:inline-block;
- margin-top:12px;
- padding:6px 10px;
- border-radius:20px;
- background:#25344b;
- color:#8eeaff;
- font-size:12px;
- font-weight:bold
-}
-.development-title{
- display:flex;
- align-items:center;
- gap:10px
-}
-.development{
- padding:25px;
- border:1px solid #24415d;
- border-radius:16px;
- background:linear-gradient(135deg,#101d30,#111629)
-}
-.development-intro{color:#94a9c5}
-#profile{
- background:#141f32;
- padding:22px;
- border-radius:12px
-}
-@media(max-width:600px){
- header{padding:18px 5%}
- nav{gap:13px;font-size:14px}
- main{padding:25px 5%}
- .hero{padding:25px}
- .hero h1{font-size:32px}
-}
+.status{display:inline-block;margin-top:10px;padding:6px 10px;border-radius:20px;background:#25344b;color:#8eeaff;font-size:12px}
+#gameScreen{display:none;padding:15px 3%;min-height:90vh;background:#080d17}
+.gameTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#gameCanvas{display:block;width:100%;max-width:900px;height:auto;margin:auto;background:#111827;border:2px solid #253b58;border-radius:12px;touch-action:none}
+.gameInfo{text-align:center;margin:10px}
+.controls{display:flex;justify-content:center;gap:25px;margin:14px}
+.controls button{width:100px;font-size:23px}
+#profile{background:#141f32;padding:20px;border-radius:12px}
+@media(max-width:600px){main{padding:20px 5%}.hero{padding:23px}.hero h1{font-size:30px}}
 </style>
 </head>
 <body>
 
+<div id="menu">
 <header>
  <div class="logo">VITE<span>GAME</span></div>
  <nav>
   <a href="#">Главная</a>
   <a href="#store">Магазин</a>
   <a href="#library">Библиотека</a>
-  <a href="#development">Разработка</a>
   <a href="#profile">Профиль</a>
  </nav>
 </header>
-
 <main>
-
  <section class="hero">
   <small>ТВОЯ ИГРОВАЯ ПЛАТФОРМА</small>
   <h1>Играй. Создавай. Побеждай.</h1>
   <p>Добро пожаловать в мир VITEGAME.</p>
-  <button onclick="document.getElementById('library').scrollIntoView()">
-   Открыть библиотеку
-  </button>
+  <button onclick="document.getElementById('library').scrollIntoView()">Открыть библиотеку</button>
  </section>
 
  <section id="store">
   <h2>Магазин</h2>
   <div class="games">
-   <div class="game">
-    <div class="game-icon">🚗</div>
-    <h3>BMW DRIVE</h3>
-    <small>Гоночная игра</small>
-    <div class="status">Доступна</div>
-   </div>
+   <div class="game">🚗<h3>BMW DRIVE</h3><small>Гоночная игра</small><div class="status">Доступна</div></div>
+   <div class="game">🌌<h3>NEON DRIVE</h3><small>Скоро</small></div>
+   <div class="game">🚀<h3>SPACE RUNNER</h3><small>Скоро</small></div>
   </div>
  </section>
 
@@ -151,62 +67,253 @@ small{color:#94a9c5}
   <h2>Моя библиотека</h2>
   <div class="games">
    <div class="game">
-    <div class="game-icon">🚗</div>
+    <div style="font-size:35px">🚗</div>
     <h3>BMW DRIVE</h3>
-    <small>Игровой модуль подключим следующим</small>
-    <div class="status">В библиотеке</div>
+    <small>Гоночная игра</small><br><br>
+    <button onclick="startGame()">▶ Играть</button>
    </div>
-  </div>
- </section>
-
- <section id="development" class="development">
-  <div class="development-title">
-   <h2>🛠️ Разработка VITEGAME</h2>
-  </div>
-  <p class="development-intro">
-   Здесь появляются наши будущие игры. Следи за обновлениями!
-  </p>
-
-  <div class="games">
-
-   <div class="game">
-    <div class="game-icon">⛏️</div>
-    <h3>БЕЗУМНАЯ ШАХТА</h3>
-    <small>
-     Спускайся глубже, исследуй шахту и узнай,
-     что скрывается под землёй.
-    </small>
-    <div class="status">В РАЗРАБОТКЕ</div>
-   </div>
-
-   <div class="game">
-    <div class="game-icon">🌌</div>
-    <h3>NEON DRIVE</h3>
-    <small>Неоновые трассы и высокие скорости.</small>
-    <div class="status">В РАЗРАБОТКЕ</div>
-   </div>
-
-   <div class="game">
-    <div class="game-icon">🚀</div>
-    <h3>SPACE RUNNER</h3>
-    <small>Космические приключения и испытания.</small>
-    <div class="status">В РАЗРАБОТКЕ</div>
-   </div>
-
   </div>
  </section>
 
  <section id="profile">
   <h2>Профиль игрока</h2>
   <p>🪙 Монеты: <span id="coins">0</span></p>
+  <p>🏆 Рекорд: <span id="best">0</span> м</p>
  </section>
-
 </main>
+</div>
+
+<div id="gameScreen">
+ <div class="gameTop">
+  <button onclick="exitGame()">← В меню</button>
+  <b>🚗 BMW DRIVE</b>
+  <span>🪙 <span id="gameCoins">0</span></span>
+ </div>
+ <canvas id="gameCanvas" width="900" height="600"></canvas>
+ <div class="gameInfo">
+  <b>Дистанция: <span id="distance">0</span> м</b>
+  <p>Объезжай препятствия и собирай монеты!</p>
+ </div>
+ <div class="controls">
+  <button id="left">◀</button>
+  <button id="right">▶</button>
+ </div>
+</div>
 
 <script>
-document.getElementById('coins').textContent =
- localStorage.getItem('vgcoins') || '0';
-</script>
+const $=id=>document.getElementById(id);
+let coins=Number(localStorage.getItem('vgcoins')||0);
+let best=Number(localStorage.getItem('vgbest')||0);
+function updateProfile(){
+ $('coins').textContent=coins;
+ $('best').textContent=best;
+}
+updateProfile();
 
+const canvas=$('gameCanvas');
+const ctx=canvas.getContext('2d');
+let running=false,animation=0;
+let lane=1,carX=450,roadOffset=0,distance=0;
+let objects=[],lastSpawn=0,lastTime=0;
+let speed=5;
+
+function startGame(){
+ $('menu').style.display='none';
+ $('gameScreen').style.display='block';
+ running=true;
+ lane=1;carX=450;roadOffset=0;distance=0;
+ objects=[];speed=5;lastSpawn=0;
+ $('gameCoins').textContent=coins;
+ $('distance').textContent=0;
+ lastTime=performance.now();
+ cancelAnimationFrame(animation);
+ animation=requestAnimationFrame(loop);
+}
+
+function exitGame(){
+ running=false;
+ cancelAnimationFrame(animation);
+ $('gameScreen').style.display='none';
+ $('menu').style.display='block';
+ updateProfile();
+ window.scrollTo(0,0);
+}
+
+function moveLeft(){lane=Math.max(0,lane-1)}
+function moveRight(){lane=Math.min(2,lane+1)}
+
+$('left').addEventListener('pointerdown',e=>{e.preventDefault();moveLeft()});
+$('right').addEventListener('pointerdown',e=>{e.preventDefault();moveRight()});
+
+document.addEventListener('keydown',e=>{
+ if(!running)return;
+ if(e.key==='ArrowLeft'||e.key==='a')moveLeft();
+ if(e.key==='ArrowRight'||e.key==='d')moveRight();
+});
+
+function drawRoad(){
+ ctx.fillStyle='#182a20';
+ ctx.fillRect(0,0,900,600);
+ ctx.fillStyle='#333a43';
+ ctx.beginPath();
+ ctx.moveTo(170,0);ctx.lineTo(730,0);
+ ctx.lineTo(900,600);ctx.lineTo(0,600);
+ ctx.closePath();ctx.fill();
+
+ ctx.strokeStyle='#e8e8e8';
+ ctx.lineWidth=7;
+ ctx.beginPath();
+ ctx.moveTo(170,0);ctx.lineTo(0,600);
+ ctx.moveTo(730,0);ctx.lineTo(900,600);
+ ctx.stroke();
+
+ for(let i=1;i<=2;i++){
+  let x=170+i*186;
+  ctx.strokeStyle='#cbd0d5';
+  ctx.lineWidth=4;
+  ctx.setLineDash([35,30]);
+  ctx.beginPath();
+  ctx.moveTo(x,0);ctx.lineTo(450+(x-450)*1.6,600);
+  ctx.stroke();
+ }
+ ctx.setLineDash([]);
+}
+
+function drawCar(x,y,scale=1){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(scale,scale);
+
+ // Колёса
+ ctx.fillStyle='#090b10';
+ ctx.fillRect(-47,-8,17,48);
+ ctx.fillRect(30,-8,17,48);
+
+ // Кузов
+ ctx.fillStyle='#1268d5';
+ ctx.beginPath();
+ ctx.moveTo(-42,30);ctx.lineTo(-38,-40);
+ ctx.quadraticCurveTo(-35,-60,-20,-65);
+ ctx.lineTo(20,-65);
+ ctx.quadraticCurveTo(35,-60,38,-40);
+ ctx.lineTo(42,30);
+ ctx.quadraticCurveTo(0,48,-42,30);
+ ctx.fill();
+
+ // Стекло
+ ctx.fillStyle='#172c43';
+ ctx.beginPath();
+ ctx.moveTo(-27,-27);ctx.lineTo(-19,-54);
+ ctx.lineTo(19,-54);ctx.lineTo(27,-27);
+ ctx.closePath();ctx.fill();
+
+ // Крыша
+ ctx.fillStyle='#2086ef';
+ ctx.fillRect(-25,-26,50,5);
+
+ // Фары
+ ctx.fillStyle='#d9f8ff';
+ ctx.fillRect(-34,20,13,7);
+ ctx.fillRect(21,20,13,7);
+
+ // Решётка
+ ctx.fillStyle='#101722';
+ ctx.fillRect(-13,31,26,6);
+ ctx.strokeStyle='#a7c7e9';
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(0,31);ctx.lineTo(0,37);ctx.stroke();
+
+ ctx.restore();
+}
+
+function spawnObject(){
+ const laneIndex=Math.floor(Math.random()*3);
+ objects.push({
+  lane:laneIndex,
+  y:-40,
+  type:Math.random()<0.65?'obstacle':'coin'
+ });
+}
+
+function drawObjects(dt){
+ for(let i=objects.length-1;i>=0;i--){
+  let o=objects[i];
+  o.y+=speed*dt/16;
+  let x=450+(o.lane-1)*186;
+  let perspective=0.55+o.y/600*0.7;
+  x=450+(x-450)*perspective;
+
+  if(o.type==='coin'){
+   ctx.fillStyle='#ffcf35';
+   ctx.beginPath();
+   ctx.arc(x,o.y,13*perspective,0,Math.PI*2);
+   ctx.fill();
+   ctx.fillStyle='#fff0a0';
+   ctx.font='bold 17px Arial';
+   ctx.fillText('$',x-5,o.y+6);
+  }else{
+   ctx.fillStyle='#a52b32';
+   ctx.fillRect(x-23*perspective,o.y-20*perspective,46*perspective,40*perspective);
+   ctx.fillStyle='#ff6666';
+   ctx.fillRect(x-15*perspective,o.y-15*perspective,30*perspective,9*perspective);
+  }
+
+  if(o.y>490&&o.y<560&&o.lane===lane){
+   if(o.type==='coin'){
+    coins+=1;
+    localStorage.setItem('vgcoins',coins);
+    $('gameCoins').textContent=coins;
+    objects.splice(i,1);
+    continue;
+   }else{
+    endGame();
+    return;
+   }
+  }
+  if(o.y>650)objects.splice(i,1);
+ }
+}
+
+function endGame(){
+ running=false;
+ if(distance>best){
+  best=distance;
+  localStorage.setItem('vgbest',best);
+ }
+ updateProfile();
+ setTimeout(()=>{
+  if(!$('gameScreen').style.display||$('gameScreen').style.display==='none')return;
+  alert('Авария! Ты проехал '+distance+' м.');
+  exitGame();
+ },100);
+}
+
+function loop(time){
+ if(!running)return;
+ let dt=Math.min(time-lastTime,40);
+ lastTime=time;
+ ctx.clearRect(0,0,900,600);
+
+ roadOffset=(roadOffset+speed*dt/16)%65;
+ drawRoad();
+
+ if(time-lastSpawn>850){
+  spawnObject();
+  lastSpawn=time;
+ }
+ drawObjects(dt);
+
+ let targetX=450+(lane-1)*186;
+ carX+=(targetX-carX)*0.18;
+ drawCar(carX,510,1.15);
+
+ distance+=Math.max(1,Math.floor(dt/20));
+ speed=Math.min(11,5+distance/500);
+ $('distance').textContent=distance;
+
+ animation=requestAnimationFrame(loop);
+}
+</script>
 </body>
 </html>
